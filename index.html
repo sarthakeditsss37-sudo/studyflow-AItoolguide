@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyFlowAI</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#0f172a;
+      color:white;
+      min-height:100vh;
+    }
+
+    header{
+      background:#111827;
+      padding:20px;
+      text-align:center;
+      font-size:32px;
+      font-weight:bold;
+      color:#38bdf8;
+      box-shadow:0 2px 10px rgba(0,0,0,0.4);
+    }
+
+    .container{
+      width:95%;
+      max-width:1200px;
+      margin:auto;
+      padding:20px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+      gap:20px;
+    }
+
+    .card{
+      background:#1e293b;
+      padding:20px;
+      border-radius:15px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    h2{
+      margin-bottom:15px;
+      color:#38bdf8;
+    }
+
+    textarea,input{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      margin-top:10px;
+      margin-bottom:15px;
+      background:#334155;
+      color:white;
+      resize:none;
+    }
+
+    button{
+      padding:12px 18px;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      background:#38bdf8;
+      color:black;
+      font-weight:bold;
+      transition:0.3s;
+    }
+
+    button:hover{
+      background:#0ea5e9;
+      transform:scale(1.03);
+    }
+
+    .notes-box,
+    .flashcard,
+    .progress-box,
+    .mock-box{
+      margin-top:15px;
+      padding:15px;
+      background:#334155;
+      border-radius:10px;
+    }
+
+    .flashcard{
+      cursor:pointer;
+      text-align:center;
+      min-height:120px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:18px;
+      transition:0.4s;
+    }
+
+    .progress-bar{
+      width:100%;
+      background:#475569;
+      border-radius:20px;
+      overflow:hidden;
+      margin-top:10px;
+    }
+
+    .progress{
+      height:20px;
+      width:0%;
+      background:limegreen;
+      transition:1s;
+    }
+
+    .question{
+      margin-bottom:15px;
+    }
+
+    .result{
+      margin-top:15px;
+      font-size:20px;
+      color:#22c55e;
+      font-weight:bold;
+    }
+
+    footer{
+      text-align:center;
+      padding:20px;
+      margin-top:30px;
+      color:#94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  📚 StudyFlowAI
+</header>
+
+<div class="container">
+
+  <div class="grid">
+
+    <!-- NOTES -->
+    <div class="card">
+      <h2>📝 AI Notes Generator</h2>
+
+      <textarea id="topicInput" rows="5" placeholder="Enter topic..."></textarea>
+
+      <button onclick="generateNotes()">Generate Notes</button>
+
+      <div class="notes-box" id="notesOutput">
+        Notes will appear here...
+      </div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div class="card">
+      <h2>🧠 Flashcards</h2>
+
+      <input type="text" id="flashQuestion" placeholder="Question">
+
+      <input type="text" id="flashAnswer" placeholder="Answer">
+
+      <button onclick="createFlashcard()">Create Flashcard</button>
+
+      <div class="flashcard" id="flashcard">
+        Click to Flip Flashcard
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="card">
+      <h2>📈 Study Progress</h2>
+
+      <input type="number" id="progressInput" placeholder="Enter completion %" min="0" max="100">
+
+      <button onclick="updateProgress()">Update Progress</button>
+
+      <div class="progress-box">
+        <p id="progressText">0% Completed</p>
+
+        <div class="progress-bar">
+          <div class="progress" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOCK TEST -->
+    <div class="card">
+      <h2>🎯 Mock Test</h2>
+
+      <div class="mock-box">
+
+        <div class="question">
+          <p>1. HTML stands for?</p>
+
+          <input type="radio" name="q1" value="a"> Hyper Text Markup Language<br>
+          <input type="radio" name="q1" value="b"> High Transfer Machine Language
+        </div>
+
+        <div class="question">
+          <p>2. CSS is used for?</p>
+
+          <input type="radio" name="q2" value="a"> Styling<br>
+          <input type="radio" name="q2" value="b"> Database
+        </div>
+
+        <div class="question">
+          <p>3. JavaScript is?</p>
+
+          <input type="radio" name="q3" value="a"> Programming Language<br>
+          <input type="radio" name="q3" value="b"> Operating System
+        </div>
+
+        <button onclick="submitTest()">Submit Test</button>
+
+        <div class="result" id="testResult"></div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  🚀 StudyFlowAI - Smart Revision App
+</footer>
+
+<script>
+
+  // NOTES GENERATOR
+  function generateNotes(){
+
+    const topic = document.getElementById("topicInput").value;
+
+    const notesOutput = document.getElementById("notesOutput");
+
+    if(topic.trim() === ""){
+      notesOutput.innerHTML = "Please enter a topic.";
+      return;
+    }
+
+    notesOutput.innerHTML = `
+      <h3>${topic}</h3>
+      <br>
+      <p>
+      • ${topic} is an important concept for learning.<br><br>
+      • Study the fundamentals carefully.<br><br>
+      • Practice questions regularly.<br><br>
+      • Revise key formulas and definitions.<br><br>
+      • Make short notes for quick revision.
+      </p>
+    `;
+  }
+
+  // FLASHCARDS
+  let flipped = false;
+  let questionText = "";
+  let answerText = "";
+
+  function createFlashcard(){
+
+    questionText = document.getElementById("flashQuestion").value;
+    answerText = document.getElementById("flashAnswer").value;
+
+    const flashcard = document.getElementById("flashcard");
+
+    if(questionText === "" || answerText === ""){
+      flashcard.innerHTML = "Please enter question and answer.";
+      return;
+    }
+
+    flipped = false;
+    flashcard.innerHTML = questionText;
+  }
+
+  document.getElementById("flashcard").addEventListener("click", function(){
+
+    if(questionText === "" || answerText === ""){
+      return;
+    }
+
+    if(flipped){
+      this.innerHTML = questionText;
+      flipped = false;
+    } else {
+      this.innerHTML = answerText;
+      flipped = true;
+    }
+
+  });
+
+  // PROGRESS TRACKER
+  function updateProgress(){
+
+    let value = document.getElementById("progressInput").value;
+
+    if(value < 0) value = 0;
+    if(value > 100) value = 100;
+
+    document.getElementById("progressBar").style.width = value + "%";
+
+    document.getElementById("progressText").innerHTML =
+      value + "% Completed";
+  }
+
+  // MOCK TEST
+  function submitTest(){
+
+    let score = 0;
+
+    const q1 = document.querySelector('input[name="q1"]:checked');
+    const q2 = document.querySelector('input[name="q2"]:checked');
+    const q3 = document.querySelector('input[name="q3"]:checked');
+
+    if(q1 && q1.value === "a") score++;
+    if(q2 && q2.value === "a") score++;
+    if(q3 && q3.value === "a") score++;
+
+    document.getElementById("testResult").innerHTML =
+      "Your Score: " + score + "/3";
+  }
+
+</script>
+
+</body>
+</html>
